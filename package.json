@@ -1,0 +1,11 @@
+{
+  "name": "formtreu",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Converts the shaping of a knitting pattern to the knitter's own gauge.",
+  "scripts": {
+    "build": "node build_single.mjs",
+    "test": "node test/unit.cjs",
+    "test:browser": "node test/browser.mjs docs"
+  }
+}
