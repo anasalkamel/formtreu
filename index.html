@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormTreu: Strickanleitung auf die eigene Maschenprobe umrechnen</title>
+<meta name="description" content="Rechnet Zunahmen, Abnahmen und Halsausschnitt einer Strickanleitung auf deine Maschen- und Reihenprobe um, damit die Form bleibt.">
+<style>:root{--ink:#1d2b28;--soft:#53645f;--ground:#eef2ef;--paper:#fff;--line:#c3cec9;--act:#0b6b5b;--on:#fff;--shape:#cfe3dc;--edge:#0b6b5b;--off:#c2410c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--ink:#e6eeeb;--soft:#a3b5af;--ground:#111a18;--paper:#1a2623;--line:#3f514c;--act:#6fd3bd;--on:#0d1a17;--shape:#274840;--edge:#6fd3bd;--off:#ff9d6b;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding-block:16px}
+.brand{font-size:20px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.12;letter-spacing:-.02em;margin:14px 0 12px;max-width:19em;text-wrap:balance}
+h2{font-size:21px;margin:0 0 10px}h3{font-size:17px;margin:0 0 6px}
+.intro p{color:var(--soft);max-width:42em;margin:0 0 10px;font-size:18px}.tries .link{margin-right:16px}
+.link{background:none;border:0;padding:6px 0;font:inherit;color:var(--act);text-decoration:underline;cursor:pointer}.link:disabled{color:var(--soft);text-decoration:none;cursor:default}
+.btn{background:var(--act);color:var(--on);border:2px solid var(--act);border-radius:7px;padding:9px 18px;font:600 16px/1.3 system-ui,"Segoe UI",sans-serif;cursor:pointer}.btn.ghost{background:none;color:var(--act)}.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,.scroll:focus-visible{outline:3px solid #e09f1f;outline-offset:2px}
+.work{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:28px;align-items:start;margin-top:24px}
+form,.card{background:var(--paper);border-radius:10px;padding:20px}
+.card{margin-bottom:18px}.card p{margin:0 0 6px}
+fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}legend{font-weight:700;padding:0;margin-bottom:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:end}.pair label,.one{display:block;font-size:15px;color:var(--soft)}.one{margin-bottom:10px}
+input,select{display:block;width:100%;font:inherit;color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:2px}
+input[aria-invalid=true]{border-color:var(--off);box-shadow:0 0 0 1px var(--off)}
+input[type=checkbox],input[type=radio]{display:inline-block;width:18px;height:18px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--act)}
+.shaping{border-top:1px solid var(--line);padding-top:14px}.shaping legend{float:left;width:100%}.shaping legend+*{clear:both}
+.all{grid-column:1/-1}.step{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}.step label{font-size:14px;line-height:1.3;color:var(--soft)}
+.x{border:1px solid var(--line);background:none;color:var(--soft);border-radius:6px;width:40px;height:43px;font:20px/1 system-ui;cursor:pointer}.x:disabled{visibility:hidden}
+.row{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}.row.wide{justify-content:space-between;margin-bottom:8px}.row.wide h2{margin:0}.hint{font-size:15px;color:var(--soft)}form .hint{margin:8px 0 0}
+.bad{color:var(--off);font-weight:600}
+.big{font-size:22px;line-height:1.35;font-weight:700}
+svg{display:block;width:100%;max-height:430px;margin-top:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--soft);margin:10px 0 0;padding:0;list-style:none}.legend i{display:inline-block;width:22px;height:12px;margin-right:7px;vertical-align:-1px}.legend .dash,.legend .full{height:0;vertical-align:4px;border-top:3px solid var(--edge)}.legend .dash{border-top:3px dashed var(--off)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:15px;color:var(--soft);font-weight:600}td.n,th.n{text-align:right}
+.sizes{overflow-x:auto}.line{margin-bottom:20px}.do{margin:0 0 4px;padding-left:22px}.do li{margin-bottom:3px}
+.alt{font-size:15px;color:var(--soft);margin-top:10px}.alt label{display:block;padding:3px 0}
+.count{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.count strong{font-size:34px;font-variant-numeric:tabular-nums;line-height:1}.count p{flex:1 1 220px}
+tr.past{opacity:.5}tr.next td{font-weight:700}
+.scroll{max-height:430px;overflow:auto}
+.facts{margin:34px 0 60px;max-width:44em}.facts ul{padding-left:20px;color:var(--soft)}.facts li{margin-bottom:6px}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}form,.card{padding:16px}td,th{padding-right:8px}.sizes table{font-size:15px}.sizes th{font-size:13px}.sizes td,.sizes th{padding-right:5px}.count p{flex-basis:100%}}
+@media print{:root{--ink:#000;--soft:#333;--ground:#fff;--paper:#fff;--line:#999;--shape:#ddd;--edge:#000;--off:#666;color-scheme:light}header,.intro,form,.facts,.noprint,.alt{display:none!important}main{padding:0;max-width:none}.work{display:block;margin:0}.card{padding:0;break-inside:avoid}.card.long{break-inside:auto}.scroll{max-height:none;overflow:visible}tr.past{opacity:1}tr.next td{font-weight:400}svg{max-height:80mm}body{font-size:11pt}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><b class="brand">FormTreu</b><button type="button" class="link" id="lang"></button></header>
+<main>
+  <section class="intro"><h1 data-t="h1"></h1><p data-t="lead"></p><p class="tries"><span data-t="tryIt"></span> <button type="button" class="link" data-demo="sleeve"></button><button type="button" class="link" data-demo="front"></button><button type="button" class="link" data-demo="yoke"></button></p></section>
+  <div class="work">
+    <form id="form" autocomplete="off"></form>
+    <section id="result"></section>
+  </div>
+  <section class="facts"><h2 data-t="factsH"></h2><ul id="facts"></ul></section>
+</main>
+<script type="module">
+// FormTreu engine: rewrite the shaping of a knitting pattern for another gauge.
+// A shaping line is {start, steps:[{by, every, times}]}: the first action happens in row `start`,
+// every further action `every` rows after the one before. Lengths are millimetres.
+// The edge is a staircase: after row r (height r * rowMm) the line has moved c stitches (c * stMm).
+
+const TINY = 1e-7;
+
+function events(line) {
+  const out = [];
+  let r = null, c = 0;
+  const act = s => { r = r === null ? line.start : r + s.every; c += s.by; out.push([r, c]); };
+  // a step is {by, every, times} or an alternation {unit: [such steps], times}
+  for (const s of line.steps) for (let i = 0; i < s.times; i++) {
+    if (!s.unit) act(s);
+    else for (const u of s.unit) for (let j = 0; j < u.times; j++) act(u);
+  }
+  return out;
+}
+
+// Staircase as heights and widths in mm. at(y) counts actions at heights <= y, before(y) those < y.
+function stairs(evs, st, row) {
+  const ys = evs.map(e => e[0] * row), xs = evs.map(e => e[1] * st);
+  const look = (y, strict) => {
+    let a = 0, b = ys.length;
+    while (a < b) { const m = (a + b) >> 1; if (strict ? ys[m] < y - TINY : ys[m] <= y + TINY) a = m + 1; else b = m; }
+    return a ? xs[a - 1] : 0;
+  };
+  return { at: y => look(y, false), before: y => look(y, true), ys, end: xs[xs.length - 1] ?? 0 };
+}
+
+// Distance of two staircases: the smallest e with  A(y-e)-e <= B(y) <= A(y+e)+e  for every height y.
+// So no point of one edge is further than e across or e up from the other edge.
+// The first and the last action must also lie within e of their old heights.
+function inTube(A, B, e) {
+  if (Math.abs(A.ys[0] - B.ys[0]) > e + TINY || Math.abs(A.ys[A.ys.length - 1] - B.ys[B.ys.length - 1]) > e + TINY) return false;
+  for (const y of [...B.ys, ...A.ys.map(v => v + e), ...A.ys.map(v => v - e)]) {
+    for (const f of ["at", "before"]) {
+      const b = B[f](y);
+      if (b < A[f](y - e) - e - TINY || b > A[f](y + e) + e + TINY) return false;
+    }
+  }
+  return true;
+}
+function distance(A, B) {
+  let lo = 0, hi = Math.max(A.end, B.end, ...A.ys, ...B.ys, 1);
+  if (inTube(A, B, 0)) return 0;
+  while (hi - lo > 0.005) { const m = (lo + hi) / 2; if (inTube(A, B, m)) hi = m; else lo = m; }
+  return hi;
+}
+
+const LATE = { late: true };
+// Simplest instruction that takes `total` stitches and stays in the tube. A plain rhythm costs 1,
+// an alternation of two neighbouring rhythms costs 2. rule: {sizes, everies, starts, turns}.
+// Returns {start, steps, cost} or null; the search over all instructions up to cost `most` is complete.
+function fewest(A, e, st, row, total, rule, most, until = Infinity) { // after `until` it gives up and returns LATE
+  // allowed stitch counts in force from just after row r until row q (exclusive)
+  const low = new Map(), high = new Map();
+  const bound = r => { // for y in [r, r+1): B(y)=c needs c >= A.at(y-e)-e at the end and c <= A.at(y+e)+e at the start
+    if (!low.has(r)) {
+      low.set(r, A.before((r + 1) * row - e) - e - TINY);
+      high.set(r, A.at(r * row + e) + e + TINY);
+    }
+  };
+  const ok = (r, c) => { bound(r); const x = c * st; return x >= low.get(r) && x <= high.get(r); };
+  const endY = A.ys[A.ys.length - 1], last = Math.floor((endY + e + TINY) / row), soon = Math.ceil((endY - e - TINY) / row);
+  // both bounds only rise with the row, so the ends decide
+  const hold = (r, q, c) => q <= r || (bound(r), bound(q - 1), c * st <= high.get(r) && c * st >= low.get(q - 1));
+  const rest = r => { return r >= soon && hold(r, last + 2, total); };
+  // layers[k]: places (row, stitches) that can be reached with cost k and not with less
+  const layers = [], seen = new Set();
+  let found = null;
+  const grow = (from, r, c, turn, list) => {
+    let rr = r, cc = c, fresh = !from;
+    for (let m = 1; ; m++) {
+      for (const u of turn.flat) {
+        const q = fresh ? rr : rr + u.every;
+        if (!fresh && !hold(rr, q, cc)) return;
+        fresh = false;
+        rr = q; cc += u.by;
+        if (cc > total || rr > last || !ok(rr, cc)) return;
+      }
+      const node = { r: rr, c: cc, turn, times: m, from, start: from ? from.start : r };
+      if (cc === total) { if (rest(rr)) found = node; return; }
+      const key = rr * 65536 + cc;
+      if (!seen.has(key)) { seen.add(key); list.push(node); }
+    }
+  };
+  const begins = rule.starts.filter(s => Math.abs(s * row - A.ys[0]) <= e + TINY && hold(0, s, 0));
+  for (let cost = 1; cost <= most; cost++) {
+    const list = layers[cost] = [];
+    for (const turn of rule.turns) {
+      if (turn.cost > cost) continue;
+      if (Date.now() > until) return LATE;
+      if (turn.cost === cost) for (const s of begins) { grow(null, s, 0, turn, list); if (found) break; }
+      else for (const n of layers[cost - turn.cost]) { grow(n, n.r, n.c, turn, list); if (found) break; }
+      if (found) {
+        const steps = [];
+        for (let n = found; n; n = n.from) steps.unshift(n.turn.unit.length === 1 ? { ...n.turn.unit[0], times: n.times } : { unit: n.turn.unit, times: n.times });
+        return { start: found.start, steps, cost };
+      }
+    }
+  }
+  return null;
+}
+
+// Plain rhythms first, then alternations: u times one rhythm, once a neighbouring one.
+function turns(sizes, everies) {
+  const out = [];
+  for (const by of sizes) for (const every of everies) out.push({ cost: 1, unit: [{ by, every, times: 1 }] });
+  const pair = (a, b) => {
+    for (let u = 1; u <= 9; u++) {
+      out.push({ cost: 2, unit: [{ ...a, times: u }, { ...b, times: 1 }] });
+      out.push({ cost: 2, unit: [{ ...b, times: 1 }, { ...a, times: u }] });
+      if (u > 1) out.push({ cost: 2, unit: [{ ...b, times: u }, { ...a, times: 1 }] }, { cost: 2, unit: [{ ...a, times: 1 }, { ...b, times: u }] });
+    }
+  };
+  const near = [...sizes].sort((a, b) => a - b);
+  for (const by of near) everies.forEach((n, i) => { if (i) pair({ by, every: everies[i - 1] }, { by, every: n }); });
+  for (const every of everies) near.forEach((k, i) => { if (i) pair({ by: near[i - 1], every }, { by: k, every }); });
+  for (const t of out) t.flat = t.unit.flatMap(u => Array(u.times).fill(u));
+  return out;
+}
+
+// Rows in which the first action may happen, and the rhythms that are allowed.
+// flat: actions stay on the side (right or wrong) where the pattern has them.
+function rules(line, st, row, st2, row2, flat, total, extra) {
+  const even = flat && events(line).every(v => (v[0] - line.start) % 2 === 0); // where the actions are, not what the steps say
+  const minEvery = Math.min(...line.steps.map(s => s.every)), step = even ? 2 : 1;
+  const maxEvery = Math.ceil(Math.max(...line.steps.map(s => s.every * row / row2)) * 1.5) + 4;
+  const everies = [];
+  for (let n = Math.max(step, Math.min(minEvery, even ? 2 : 1)); n <= maxEvery; n += step) everies.push(n);
+  const sizes = new Set([1]);
+  for (const s of line.steps) for (const k of [Math.floor(s.by * st / st2), Math.ceil(s.by * st / st2), s.by]) if (k > 0) sizes.add(k);
+  const want = line.start * row / row2, starts = [];
+  for (let s = 1; s <= want + 60; s++) if (!even || (s - line.start) % 2 === 0) starts.push(s);
+  starts.sort((a, b) => Math.abs(a - want) - Math.abs(b - want));
+  if (extra) sizes.add(Math.max(...sizes) + 1);
+  const use = [...sizes].filter(k => k <= total);
+  return { sizes: use, everies, starts, turns: turns(use, everies) };
+}
+
+// No answer means: none within 40 mm or the size of the shaping itself.
+// All useful answers for one line, from the simplest to the most exact:
+// [{cost, e, start, steps}] where e (mm) is the smallest possible distance at that cost.
+// If the pattern's own step sizes are too slow for the new rows, one stitch more per action is allowed.
+const GOOD = 5; // mm
+const BUDGET = 2000; // ms for one line; only absurd inputs need it
+function adapt(line, g, g2, flat, total) {
+  const plain = answers(line, g, g2, flat, total, false);
+  if (plain.length && plain[plain.length - 1].e <= GOOD) return plain;
+  const more = answers(line, g, g2, flat, total, true);
+  return !plain.length || (more.length && more[more.length - 1].e < plain[plain.length - 1].e - 0.3) ? more : plain;
+}
+// The answer to show first: as many rhythms as the pattern itself has, more only if that misses GOOD.
+const choose = (all, line) => {
+  const i = all.findIndex(q => q.e <= GOOD);
+  if (i < 0) return all.length - 1;
+  let k = i;
+  while (k + 1 < all.length && all[k + 1].cost <= line.steps.length) k++;
+  return k;
+};
+function answers(line, g, g2, flat, total, extra) {
+  const A = stairs(events(line), g.st, g.row), rule = rules(line, g.st, g.row, g2.st, g2.row, flat, total, extra);
+  const out = [], until = Date.now() + BUDGET;
+  const top = Math.max(40, A.end, A.ys[A.ys.length - 1]);
+  let lastE = Infinity;
+  for (let b = 1; b <= 5; b++) {
+    let lo = 0, hi = Math.min(top, lastE), best = fewest(A, hi, g2.st, g2.row, total, rule, b, until), cut = best === LATE;
+    if (cut) { out.forEach(q => { q.cut = true; }); break; }
+    if (!best) continue;
+    while (hi - lo > 0.02) {
+      const m = (lo + hi) / 2, got = fewest(A, m, g2.st, g2.row, total, rule, b, until);
+      if (got === LATE) { cut = true; break; }
+      if (got) { best = got; hi = m; } else lo = m;
+    }
+    if (hi < lastE - 0.3) {
+      out.push({ cost: best.cost, sizes: rule.sizes, e: hi, start: best.start, steps: best.steps, ...(cut && { cut }) });
+      lastE = hi;
+    }
+    if (cut) break;
+  }
+  return out;
+}
+
+// What people do without a tool. Both return a line.
+const followed = line => line;                                   // knit the numbers as written
+const rounded = (line, g, g2, flat) => ({                        // scale and round every number by itself
+  start: Math.max(1, Math.round(line.start * g.row / g2.row)),
+  steps: line.steps.map(s => {
+    const unit = flat && s.every % 2 === 0 ? 2 : 1;
+    const many = s.by > 1, q = g.st / g2.st;
+    return { by: many ? Math.max(1, Math.round(s.by * q)) : 1, every: Math.max(unit, unit * Math.round(s.every * g.row / g2.row / unit)), times: many ? s.times : Math.max(1, Math.round(s.times * q)) };
+  }),
+});
+
+
+// A whole knitted piece: stitches on the needle, all shaping lines together, drawing data.
+// piece: {flat, castOn, mult, plus, rows, lines:[{kind, way, start, steps, centre, times}]}
+// kind: both | left | right | neck (both sides of a centre bind-off) | round (times = stitches changed per round)
+// For a neck the line's start is the row of the first action beside the centre; centreRow is the bind-off row.
+
+const LINES = { both: 2, left: 1, right: 1, neck: 2 };
+const fold = l => l.kind === "round" ? l.times : LINES[l.kind];
+const moved = l => events(l).reduce((m, e) => e[1], 0);
+const near2 = (want, start) => { const a = Math.max(1, Math.round(want)); if ((a - start) % 2 === 0) return a; return want >= a || a === 1 ? a + 1 : a - 1; };
+
+function faults(p, g, g2) {
+  const bad = [], whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  for (const q of [g, g2]) if (!(q.st >= 0.8 && q.st <= 25 && q.row >= 0.8 && q.row <= 25)) bad.push("gauge");
+  if (!bad.length && [g.st / g2.st, g.row / g2.row].some(q => q > 2 || q < 0.5)) bad.push("far");
+  if (bad.length) return bad;
+  if (!whole(p.castOn, 1, 1500)) bad.push("castOn");
+  if (!whole(p.rows, 1, 1000)) bad.push("rows");
+  if (!whole(p.mult, 1, 60) || !whole(p.plus, 0, p.mult - 1)) bad.push("mult");
+  else if ((p.castOn - p.plus) % p.mult) bad.push("multOff");
+  if (!p.lines.length) bad.push("noLines");
+  if (p.lines.filter(l => l.kind === "neck").length > 1) bad.push("necks");
+  if (!p.flat && p.lines.some(l => l.kind !== "round")) bad.push("edges");
+  p.lines.forEach((l, i) => {
+    if (!whole(l.start, 1, 1000) || !l.steps.length || l.steps.some(s => !whole(s.by, 1, 60) || !whole(s.every, 1, 60) || !whole(s.times, 1, 200))) return bad.push("line:" + i);
+    if (l.kind === "round" && !whole(l.times, 1, 40)) return bad.push("line:" + i);
+    if (l.kind === "neck" && (!whole(l.centre, 0, p.castOn) || !whole(l.centreRow, 1, l.start))) return bad.push("line:" + i);
+    if (moved(l) > 300) return bad.push("line:" + i);
+  });
+  if (bad.length) return bad;
+  const table = rowsOf(p), last = table.at(-1);
+  if (last.r > p.rows) bad.push("late:" + last.acts[0].line);
+  const gone = usedUp(p, table);
+  if (gone < 0) bad.push("empty"); else if (gone) bad.push("spent:" + gone);
+  return bad;
+}
+
+// 0 if there is always something on the needle until the end. -1: fewer than zero stitches.
+// Otherwise the row after which nothing is left although more shaping or plain rows follow.
+// After the split each half is knitted alone: one may be finished while the other goes on.
+function usedUp(p, table) {
+  if (table.some(r => r.low < 0)) return -1;
+  for (const [i, r] of table.entries()) {
+    const later = table.slice(i + 1);
+    if (r.dip.length === 1 ? r.dip[0] === 0 && (later.length || r.left) : r.dip.some((v, j) => v < 1 && [r, ...later].some(q => q.sides[j] !== v))) return r.r;
+  }
+  const last = table.at(-1);
+  return last && last.left === 0 && last.r < p.rows ? last.r : 0;
+}
+
+// Every row in which something happens, and the stitches left after it.
+// Worked flat, two or more stitches at once go at the beginning of a row: the second side follows one row later.
+const paired = (p, l, by) => p.flat && by > 1 && (l.kind === "both" || l.kind === "neck");
+function rowsOf(p) {
+  const map = new Map(), put = (r, a) => { if (!map.has(r)) map.set(r, []); map.get(r).push(a); };
+  p.lines.forEach((l, i) => {
+    if (l.kind === "neck") put(l.centreRow, { line: i, split: true, centre: l.centre });
+    let was = 0;
+    for (const [r, c] of events(l)) {
+      const by = c - was; was = c;
+      if (paired(p, l, by)) { put(r, { line: i, by, side: 0 }); put(r + 1, { line: i, by, side: 1 }); } else put(r, { line: i, by });
+    }
+  });
+  let a = p.castOn / 2, b = a, open = false; // the two halves
+  return [...map.keys()].sort((x, y) => x - y).map(r => {
+    // what a row takes away must be there before it adds anything: dip = stitches in between
+    const takes = act => act.split || p.lines[act.line].way < 0, sides = () => open ? [a, b] : [a + b];
+    let dip = null;
+    for (const act of [...map.get(r).filter(takes), null, ...map.get(r).filter(q => !takes(q))]) {
+      if (!act) { dip = sides(); continue; }
+      const l = p.lines[act.line];
+      if (act.split) { open = true; a -= act.centre / 2; b -= act.centre / 2; continue; }
+      const d = l.way * act.by;
+      if (l.kind === "round") { a += d * l.times / 2; b += d * l.times / 2; }
+      else { if (l.kind !== "right" && act.side !== 1) a += d; if (l.kind !== "left" && act.side !== 0) b += d; }
+    }
+    return { r, acts: map.get(r), left: a + b, low: Math.min(...dip), dip, sides: sides() };
+  });
+}
+
+// New counts that keep every width: each line may round down or up. All mixes, the best first.
+function counts(p, g, g2) {
+  const q = g.st / g2.st, n = p.lines.length, want = p.lines.map(l => moved(l) * q);
+  const neck = p.lines.find(l => l.kind === "neck"), pairs = p.lines.every(l => fold(l) % 2 === 0);
+  const end = q * (rowsOf(p).at(-1)?.left ?? p.castOn);
+  const casts = [], c0 = Math.round((p.castOn * q - p.plus) / p.mult);
+  for (const k of [c0 - 1, c0, c0 + 1]) if (k * p.mult + p.plus > 0) casts.push(k * p.mult + p.plus);
+  const mids = neck?.centre ? [-1, 0, 1].map(d => Math.max(1, Math.round(neck.centre * q) + d)) : [0];
+  // two shoulders need an even rest; only asked for if the old pattern has it
+  const even = neck && pairs && (p.castOn - (neck.centre || 0)) % 2 === 0;
+  const out = [];
+  for (const cast of casts) for (const mid of mids) {
+    if (even && (cast - mid) % 2) continue;
+    for (let bits = 0; bits < 1 << n; bits++) {
+      const ks = want.map((w, i) => Math.max(1, bits >> i & 1 ? Math.ceil(w - TINY) : Math.floor(w + TINY)));
+      const left = cast - mid + p.lines.reduce((s, l, i) => s + l.way * ks[i] * fold(l), 0);
+      if (left < 0 || (end === 0) !== (left === 0)) continue;
+      const off = [cast - p.castOn * q, left - end, mid - (neck?.centre || 0) * q, ...ks.map((k, i) => (k - want[i]) * fold(p.lines[i]))].map(Math.abs);
+      const score = Math.max(...off) * 1000 + off.reduce((a, b) => a + b, 0);
+      out.push({ score, cast, mid, ks, left });
+    }
+  }
+  return out.sort((a, b) => a.score - b.score);
+}
+
+// The new piece. picks[i]: which answer of line i to use (default: choose()).
+function convert(p, g, g2, picks = []) {
+  const done = p.lines.map(() => new Map());
+  const line = (i, total) => { if (!done[i].has(total)) done[i].set(total, adapt(p.lines[i], g, g2, p.flat, total)); return done[i].get(total); };
+  let fail = null;
+  for (const k of counts(p, g, g2).slice(0, 40)) { // rounding can use up a small piece: then the next mix is tried
+    const got = assemble(p, g, g2, picks, k, line);
+    if (got.piece) return got;
+    fail ??= got;
+  }
+  return fail;
+}
+function assemble(p, g, g2, picks, k, line) {
+  const all = p.lines.map((l, i) => line(i, k.ks[i]));
+  if (all.some(a => !a.length)) return { fail: all.findIndex(a => !a.length) };
+  const used = all.map((a, i) => a[picks[i]] ? picks[i] : choose(a, p.lines[i])), f = g.row / g2.row;
+  const lines = p.lines.map((l, i) => {
+    const a = all[i][used[i]], out = { ...l, start: a.start, steps: a.steps };
+    if (l.kind === "neck") {
+      out.centre = k.mid;
+      const pair = p.flat && (l.start - l.centreRow) % 2 === 0;
+      out.centreRow = l.centreRow < l.start || l.centre ? (pair ? near2(l.centreRow * f, a.start) : Math.max(1, Math.round(l.centreRow * f))) : a.start;
+      while (out.centreRow > a.start) out.centreRow -= pair ? 2 : 1;
+      if (l.centreRow < l.start && out.centreRow === a.start) out.centreRow = Math.max(1, a.start - (pair ? 2 : 1));
+    }
+    return out;
+  });
+  const lastRow = rowsOf({ ...p, castOn: k.cast, lines }).at(-1).r;
+  let rows = p.flat ? near2(p.rows * f, p.rows) : Math.max(1, Math.round(p.rows * f));
+  while (rows < lastRow) rows += p.flat ? 2 : 1;
+  const old = rowsOf(p).at(-1);
+  if (old.left === 0) rows = lastRow; // the last stitches are bound off in the last row
+  const next = { ...p, castOn: k.cast, rows, lines };
+  const table = rowsOf(next), lost = table.at(-1).sides.some((v, j) => v < 1 && old.sides[j] >= 1); // a shoulder of the pattern must not vanish
+  return usedUp(next, table) || lost ? { fail: "empty" } : { piece: next, all, used, table };
+}
+
+// Outline in mm: list of closed shapes [[x, y], ...], y up, the middle of the cast-on edge is x = 0.
+function outline(p, g) {
+  const H = p.rows * g.row, sum = kinds => {
+    const xs = [];
+    for (const l of p.lines) if (kinds.includes(l.kind)) {
+      let was = 0;
+      for (const [r, c] of events(l)) { xs.push([r * g.row, l.way * (c - was) * (l.kind === "round" ? l.times / 2 : 1) * g.st]); was = c; }
+    }
+    return xs.sort((a, b) => a[0] - b[0]);
+  };
+  const edge = (moves, sign) => {
+    let x = sign * p.castOn * g.st / 2;
+    const pts = [[x, 0]];
+    for (const [y, dx] of moves) { pts.push([x, y]); x += sign * dx; pts.push([x, y]); }
+    pts.push([x, H]);
+    return pts;
+  };
+  const right = edge(sum(["both", "right", "round"]), 1), left = edge(sum(["both", "left", "round"]), -1);
+  const neck = p.lines.find(l => l.kind === "neck");
+  let top = [];
+  if (neck) {
+    let x = neck.centre * g.st / 2, y = neck.centreRow * g.row, was = 0;
+    const half = [[0, y], [x, y]];
+    for (const [r, c] of events(neck)) { half.push([x, r * g.row]); x += (c - was) * g.st; was = c; half.push([x, r * g.row]); }
+    half.push([x, H]);
+    top = [...half.slice().reverse(), ...half.slice(1).map(([a, b]) => [-a, b])];
+  }
+  return [...right, ...top, ...left.reverse()];
+}
+
+
+const TEXT = {
+  de: {
+    other: 'English', h1: 'Deine Maschenprobe passt nicht zur Anleitung? Die Form bleibt trotzdem.',
+    lead: 'FormTreu rechnet Zunahmen, Abnahmen und Ausschnitt auf deine Maschen und deine Reihen um. Du bekommst eine neue Anleitung, Reihe für Reihe.',
+    tryIt: 'Beispiel laden:', sleeve: 'Ärmel', front: 'Vorderteil mit Ausschnitt', yoke: 'Raglan-Passe von oben',
+    gOld: 'Maschenprobe der Anleitung', gNew: 'Deine Maschenprobe', st10: 'Maschen auf 10 cm', row10: 'Reihen auf 10 cm',
+    piece: 'Das Strickstück in der Anleitung', cast: 'Maschen am Anfang', rows: 'Reihen insgesamt', mult: 'Mustersatz (Maschen)', plus: 'plus Randmaschen',
+    flat: 'In Reihen gestrickt (hin und zurück)', multHint: 'Ohne Muster: 1 und 0. Für ein Bündchen 2/2 mit zwei Maschen extra: 4 und 2. Zähle Reihen ab dem Punkt, an dem du hier anfängst.',
+    line: 'Formgebung', kind: 'Wo', both: 'an beiden Rändern', left: 'nur am linken Rand', right: 'nur am rechten Rand', neck: 'Halsausschnitt, beide Seiten', round: 'an mehreren Stellen verteilt (Raglan)',
+    way: 'Was', dec: 'abnehmen, abketten', inc: 'zunehmen', places: 'Zahl der Stellen', centre: 'Mittlere Maschen abketten (V: 0)', centreRow: 'Arbeit teilen in Reihe', start: 'Erste Zu- oder Abnahme in Reihe',
+    times: 'Wie oft', by: 'Maschen je Seite', byR: 'Maschen je Stelle', every: 'in jeder wievielten Reihe', addStep: 'Weiterer Schritt', addLine: 'Weitere Formgebung', drop: 'Formgebung entfernen', dropStep: 'Schritt entfernen',
+    startHint: 'Steht in der Anleitung nur eine Länge? Reihe = Zentimeter × Reihen auf 10 cm ÷ 10.',
+    err: { far: 'Die beiden Maschenproben liegen zu weit auseinander. FormTreu rechnet höchstens auf das Doppelte oder die Hälfte um.', edges: 'In Runden gibt es keine Ränder. Setze den Haken bei „In Reihen gestrickt“ oder wähle „an mehreren Stellen verteilt“.', gauge: 'Bitte alle vier Zahlen der Maschenproben prüfen (4 bis 125).', castOn: 'Bitte die Maschen am Anfang prüfen.', rows: 'Bitte die Reihen insgesamt prüfen.', mult: 'Bitte Mustersatz und Randmaschen prüfen. Die Randmaschen müssen weniger sein als der Mustersatz.', multOff: 'Die Maschen am Anfang passen nicht zum Mustersatz plus Randmaschen.', noLines: 'Bitte mindestens eine Formgebung eintragen.', necks: 'Nur ein Halsausschnitt pro Stück ist möglich.', empty: 'So bleiben weniger als null Maschen übrig. Bitte die Zahlen prüfen.', spent: 'Nach Reihe {r} ist keine Masche mehr da, aber es geht noch weiter. Bitte prüfe die Zahlen. Endet das Stück dort, trage {r} als Reihen insgesamt ein.', line: 'Bitte die Zahlen prüfen in Formgebung {i}.', late: 'Formgebung {i} braucht mehr Reihen, als das Stück hat.' },
+    none: 'Für diese Zahlen findet FormTreu keine passende Anleitung.', tooSmall: 'Mit deiner Maschenprobe reichen die Maschen für diese Form nicht aus.', result: 'Schlage {n} Maschen an und stricke {r} Reihen.', begin: 'Du beginnst mit {n} Maschen und strickst {r} Reihen.',
+    miss: 'Strickst du die Zahlen unverändert, liegen die Zu- und Abnahmen bis zu {a} neben der Form der Anleitung. Umgerechnet sind es höchstens {b}.', missSame: 'Hier passen schon die unveränderten Zahlen fast: Die Zu- und Abnahmen liegen höchstens {a} neben der Form.', gaps: 'Weil nur ganze Maschen und Mustersätze gehen: {l}.', more: '{n} {d} größer', less: '{n} {d} kleiner', gStart: 'Breite am Anfang', gEnd: 'Breite am Ende', gMid: 'Mitte des Ausschnitts', gHigh: 'Höhe',
+    target: 'Form der Anleitung', plain: 'unverändert gestrickt', ours: 'umgerechnet',
+    m: 'Maße', mA: 'Anleitung', mB: 'unverändert', mC: 'umgerechnet', wBottom: 'Breite am Anfang', wTop: 'Maschen am Ende', high: 'Höhe', round0: 'Weite am Anfang', roundTop: 'Weite am Ende', st: 'M',
+    new: 'Neue Anleitung', firstDec: 'Erste Abnahme in Reihe {r}, insgesamt {n} Mal:', firstInc: 'Erste Zunahme in Reihe {r}, insgesamt {n} Mal:', mid: 'In Reihe {r} die mittleren {n} Maschen abketten und beide Seiten getrennt weiterstricken.', part: 'In Reihe {r} die Arbeit in der Mitte teilen und beide Seiten getrennt weiterstricken.', twice: 'Ab 2 Maschen auf einmal: am Reihenanfang, an der zweiten Seite eine Reihe später.',
+    step: '{t} × {b} M in jeder {e}. Reihe', step1: '{t} × {b} M in jeder Reihe', unit: '{t} Mal wiederholen:', once: '1 × {b} M nach {e} Reihen', once1: '1 × {b} M in der nächsten Reihe', only: '1 × {b} M', countFirst: 'Die erste zählt schon mit.',
+    simpler: 'Andere Fassungen', altText: '{s}, höchstens {e} daneben', s1: 'ein fester Rhythmus', sn: 'Aufwand {n}', proof: 'Ein fester Rhythmus zählt als Aufwand 1, ein Wechsel zweier Rhythmen als 2. Bei gleichem Aufwand und Schritten von {k} Maschen ist keine Anleitung aus diesen Bausteinen mehr als 0,1 mm genauer.', or: ' oder ', cut: 'Für diese Zahlen war die Suche zu groß und wurde abgebrochen. Es kann genauere Anleitungen geben.',
+    count: 'Reihenzähler', done: 'Reihe gestrickt', back: 'Eine zurück', reset: 'Auf null', atRow: 'fertig', nextAct: 'Als Nächstes in Reihe {r}: {a}', now: 'Jetzt in Reihe {r}: {a}', noMore: 'Keine Formgebung mehr, noch {n} Reihen.', finished: 'Alle Reihen gestrickt.', changed: 'Die Anleitung hat sich geändert, seit du zählst. Bitte prüfe deinen Stand.',
+    table: 'Reihe für Reihe', tR: 'Reihe', tA: 'Was zu tun ist', tL: 'Maschen danach', print: 'Drucken oder PDF', aDec: '{w} {n} M abnehmen', aInc: '{w} {n} M zunehmen', aMid: 'die mittleren {n} M abketten, Arbeit teilen', aSplit: 'Arbeit in der Mitte teilen', aOff: '{w} {n} M abketten', aOn: '{w} {n} M neu anschlagen', and: ', dazu ',
+    where: { both: 'an beiden Rändern je', left: 'am linken Rand', right: 'am rechten Rand', neck: 'am Ausschnitt je Seite', round: 'an jeder der {p} Stellen', both0: 'am Reihenanfang', both1: 'am Reihenanfang', neck0: 'am Ausschnitt der ersten Seite', neck1: 'am Ausschnitt der zweiten Seite' }, leftBoth: 'Nach der Teilung zählen die Maschen beider Seiten zusammen.',
+    factsH: 'Gut zu wissen', facts: ['Miss die Probe erst, wenn sie gewaschen und getrocknet ist.', 'Zentimeterangaben der Anleitung bleiben, wie sie sind. Umrechnen musst du nur Maschen- und Reihenzahlen.', 'Vergleiche vor dem Zusammennähen Schultern und Armausschnitte von Vorder- und Rückenteil.', 'Zöpfe, Lochmuster und Farbmuster an den Zu- und Abnahmen prüft FormTreu nicht. Auch der Garnverbrauch ändert sich.', 'Deine Eingaben bleiben in diesem Browser. Nichts wird hochgeladen.', 'FormTreu ist am Computer geprüft, aber noch nicht an einem gestrickten Stück erprobt.'],
+  },
+  en: {
+    other: 'Deutsch', h1: 'Your gauge does not match the pattern? Keep the shape anyway.',
+    lead: 'FormTreu converts increases, decreases and necklines to your stitches and your rows. You get a new instruction, row by row.',
+    tryIt: 'Load an example:', sleeve: 'Sleeve', front: 'Front with neckline', yoke: 'Top-down raglan yoke',
+    gOld: 'Gauge in the pattern', gNew: 'Your gauge', st10: 'Stitches in 10 cm', row10: 'Rows in 10 cm',
+    piece: 'The piece in the pattern', cast: 'Stitches at the start', rows: 'Rows in total', mult: 'Stitch repeat', plus: 'plus edge stitches',
+    flat: 'Worked flat (back and forth)', multHint: 'No repeat: 1 and 0. For 2x2 rib with two extra stitches: 4 and 2. Count rows from the point where you start here.',
+    line: 'Shaping', kind: 'Where', both: 'at both edges', left: 'at the left edge only', right: 'at the right edge only', neck: 'neckline, both sides', round: 'spread over several places (raglan)',
+    way: 'What', dec: 'decrease, bind off', inc: 'increase', places: 'Number of places', centre: 'Centre stitches to bind off (V: 0)', centreRow: 'Split the work in row', start: 'First increase or decrease in row',
+    times: 'How often', by: 'Stitches per side', byR: 'Stitches per place', every: 'every how many rows', addStep: 'Add a step', addLine: 'Add another shaping', drop: 'Remove this shaping', dropStep: 'Remove step',
+    startHint: 'Only a length in the pattern? Row = centimetres × rows in 10 cm ÷ 10.',
+    err: { far: 'The two gauges are too far apart. FormTreu converts to double or half at most.', edges: 'There are no edges when working in rounds. Tick “Worked flat” or choose “spread over several places”.', gauge: 'Please check all four gauge numbers (4 to 125).', castOn: 'Please check the stitches at the start.', rows: 'Please check the total rows.', mult: 'Please check repeat and edge stitches. The edge stitches must be fewer than the repeat.', multOff: 'The stitches at the start do not fit the repeat plus edge stitches.', noLines: 'Please enter at least one shaping.', necks: 'Only one neckline per piece is possible.', empty: 'This would leave fewer than zero stitches. Please check the numbers.', spent: 'After row {r} no stitches are left, but the piece goes on. Please check the numbers. If it ends there, enter {r} as total rows.', line: 'Please check the numbers in shaping {i}.', late: 'Shaping {i} needs more rows than the piece has.' },
+    none: 'FormTreu finds no suitable instruction for these numbers.', tooSmall: 'With your gauge there are not enough stitches for this shape.', result: 'Cast on {n} stitches and work {r} rows.', begin: 'You start with {n} stitches and work {r} rows.',
+    miss: 'Knit the numbers unchanged and the increases and decreases end up as much as {a} away from the shape in the pattern. Converted, it is {b} at most.', missSame: 'Here the unchanged numbers almost fit: the increases and decreases are at most {a} away from the shape.', gaps: 'Because only whole stitches and repeats are possible: {l}.', more: '{n} {d} larger', less: '{n} {d} smaller', gStart: 'width at the start', gEnd: 'width at the end', gMid: 'centre of the neck', gHigh: 'height',
+    target: 'shape in the pattern', plain: 'knitted unchanged', ours: 'converted',
+    m: 'Measurements', mA: 'Pattern', mB: 'unchanged', mC: 'converted', wBottom: 'Width at the start', wTop: 'Stitches at the end', high: 'Height', round0: 'Circumference at the start', roundTop: 'Circumference at the end', st: 'st',
+    new: 'New instruction', firstDec: 'First decrease in row {r}, {n} times in total:', firstInc: 'First increase in row {r}, {n} times in total:', mid: 'In row {r} bind off the centre {n} stitches and work both sides separately.', part: 'In row {r} split the work in the middle and work both sides separately.', twice: 'For 2 or more stitches at once: at the beginning of the row, and one row later on the second side.',
+    step: '{t} × {b} st, every {e} rows', step1: '{t} × {b} st, every row', unit: 'Repeat {t} times:', once: '1 × {b} st after {e} rows', once1: '1 × {b} st in the next row', only: '1 × {b} st', countFirst: 'The first one is included.',
+    simpler: 'Other versions', altText: '{s}, at most {e} away', s1: 'one steady rhythm', sn: 'effort {n}', proof: 'One steady rhythm counts as effort 1, an alternation of two rhythms as 2. With the same effort and steps of {k} stitches, no instruction made of these parts is more than 0.1 mm closer.', or: ' or ', cut: 'The search was too large for these numbers and was stopped. There may be closer instructions.',
+    count: 'Row counter', done: 'Row done', back: 'One back', reset: 'Reset', atRow: 'done', nextAct: 'Next, in row {r}: {a}', now: 'Now, in row {r}: {a}', noMore: 'No more shaping, {n} rows to go.', finished: 'All rows done.', changed: 'The instruction has changed since you started counting. Please check where you are.',
+    table: 'Row by row', tR: 'Row', tA: 'What to do', tL: 'Stitches after', print: 'Print or PDF', aDec: 'decrease {n} st {w}', aInc: 'increase {n} st {w}', aMid: 'bind off the centre {n} st and split the work', aSplit: 'split the work in the middle', aOff: 'bind off {n} st {w}', aOn: 'cast on {n} st {w}', and: ', and ',
+    where: { both: 'at each edge', left: 'at the left edge', right: 'at the right edge', neck: 'at each side of the neck', round: 'at each of the {p} places', both0: 'at the beginning of the row', both1: 'at the beginning of the row', neck0: 'at the neck of the first side', neck1: 'at the neck of the second side' }, leftBoth: 'After the split, the count includes both sides.',
+    factsH: 'Good to know', facts: ['Measure the swatch only after washing and drying it.', 'Lengths given in centimetres stay as they are. Only stitch and row counts need converting.', 'Compare shoulders and armholes of front and back before seaming.', 'FormTreu does not check cables, lace or colourwork at the shaping. The amount of yarn changes too.', 'What you enter stays in this browser. Nothing is uploaded.', 'FormTreu has been checked by computer, but not yet on a knitted piece.'],
+  },
+};
+// Worked in rounds: the same words with rounds instead of rows.
+const inRounds = o => typeof o === 'string' ? o.replace(/Reihe/g, 'Runde').replace(/\brow/g, 'round').replace(/\bRow/g, 'Round') : Array.isArray(o) ? o.map(inRounds) : Object.fromEntries(Object.entries(o).map(([k, v]) => [k, inRounds(v)]));
+
+// Page. build_single.mjs joins core.js, piece.js, text.js and this file into one script.
+const DEMO = {
+  sleeve: { g: [22, 28], g2: [23, 32], p: { flat: true, castOn: 46, mult: 2, plus: 0, rows: 120, lines: [{ kind: 'both', way: 1, start: 9, steps: [[1, 8, 6], [1, 6, 8]] }] } },
+  front: { g: [22, 28], g2: [20, 32], p: { flat: true, castOn: 100, mult: 2, plus: 0, rows: 60, lines: [{ kind: 'both', way: -1, start: 1, steps: [[4, 2, 1], [3, 2, 1], [2, 2, 2], [1, 2, 4]] }, { kind: 'neck', way: -1, centre: 20, centreRow: 35, start: 37, steps: [[3, 2, 1], [2, 2, 2], [1, 2, 3]] }] } },
+  yoke: { g: [22, 28], g2: [22, 32], p: { flat: false, castOn: 96, mult: 8, plus: 0, rows: 60, lines: [{ kind: 'round', times: 8, way: 1, start: 2, steps: [[1, 2, 28]] }] } },
+};
+const $ = q => document.querySelector(q), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt() + ';'), say = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k]);
+const KEY = 'formtreu1', copy = o => JSON.parse(JSON.stringify(o));
+const fresh = (lang, demo) => ({ lang, ...copy(DEMO[demo]), picks: [], done: 0, mark: '' });
+let V = TEXT.de, S = fresh((navigator.language || 'de').startsWith('de') ? 'de' : 'en', 'sleeve'), W = TEXT[S.lang], now = null, timer = 0;
+const sane = q => q && Object.hasOwn(TEXT, q.lang) && Array.isArray(q.g) && Array.isArray(q.g2) && q.p && Array.isArray(q.p.lines) && q.p.lines.every(l => l && Array.isArray(l.steps) && l.steps.length && l.steps.every(Array.isArray) && Object.hasOwn(TEXT.de.where, l.kind)) && Array.isArray(q.picks) && Number.isInteger(q.done) && q.done >= 0;
+try { const q = JSON.parse(localStorage.getItem(KEY)); if (sane(q)) S = q; } catch { /* storage may be blocked */ }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* the page works without it */ } };
+const cm = mm => (mm / 10).toLocaleString(S.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' cm';
+const away = v => v >= 10 ? cm(v) : (Math.ceil(v * 10 - .01) / 10).toLocaleString(S.lang, { maximumFractionDigits: 1 }) + ' mm';
+
+// ---------- form ----------
+const field = (label, at, value) => `<label>${label}<input inputmode="decimal" data-at="${at}" value="${esc(value ?? '')}"></label>`;
+const pick = (label, at, value, list) => `<label>${label}<select data-at="${at}">${list.map(([v, n]) => `<option value="${v}"${String(v) === String(value) ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
+function shapingForm(l, i, many) {
+  const at = 'p.lines.' + i, neck = l.kind === 'neck', ring = l.kind === 'round';
+  return `<fieldset class="shaping"><legend>${W.line} ${i + 1}</legend><div class="pair">
+    <div class="all">${pick(W.kind, at + '.kind', l.kind, ['both', 'neck', 'round', 'left', 'right'].map(k => [k, W[k]]))}</div>
+    ${neck ? '' : pick(W.way, at + '.way', l.way, [[-1, W.dec], [1, W.inc]])}${ring ? field(W.places, at + '.times', l.times) : ''}
+    ${neck ? field(W.centre, at + '.centre', l.centre) + field(W.centreRow, at + '.centreRow', l.centreRow) : ''}${field(W.start, at + '.start', l.start)}</div>
+    ${l.steps.map((s, j) => `<div class="step">${field(W.times, `${at}.steps.${j}.2`, s[2])}${field(ring ? W.byR : W.by, `${at}.steps.${j}.0`, s[0])}${field(W.every, `${at}.steps.${j}.1`, s[1])}<button type="button" class="x" data-act="dropStep" data-i="${i}" data-j="${j}" aria-label="${W.dropStep}"${l.steps.length < 2 ? ' disabled' : ''}>×</button></div>`).join('')}
+    <div class="row"><button type="button" class="link" data-act="addStep" data-i="${i}">${W.addStep}</button>${many ? `<button type="button" class="link" data-act="drop" data-i="${i}">${W.drop}</button>` : ''}</div></fieldset>`;
+}
+function drawForm() {
+  const p = S.p, own = (key, title) => `<fieldset><legend>${title}</legend><div class="pair">${field(W.st10, key + '.0', S[key][0])}${field(W.row10, key + '.1', S[key][1])}</div></fieldset>`;
+  $('#form').innerHTML = own('g', W.gOld) + own('g2', W.gNew) + `<fieldset><legend>${W.piece}</legend>
+    <label class="one"><input type="checkbox" data-at="p.flat"${p.flat ? ' checked' : ''}>${W.flat}</label>
+    <div class="pair">${field(W.cast, 'p.castOn', p.castOn)}${field(W.rows, 'p.rows', p.rows)}${field(W.mult, 'p.mult', p.mult)}${field(W.plus, 'p.plus', p.plus)}</div><p class="hint">${W.multHint}</p></fieldset>`
+    + p.lines.map((l, i) => shapingForm(l, i, p.lines.length > 1)).join('')
+    + (p.lines.length < 4 ? `<button type="button" class="link" data-act="addLine">${W.addLine}</button>` : '') + `<p class="hint">${W.startHint}</p>`;
+}
+const number = s => { const v = String(s ?? '').trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(v) ? +v : NaN; };
+function model() {
+  const n = number, ga = a => ({ st: 100 / n(a[0]), row: 100 / n(a[1]) }), p = S.p;
+  return { g: ga(S.g), g2: ga(S.g2), p: { flat: !!p.flat, castOn: n(p.castOn), mult: n(p.mult), plus: n(p.plus), rows: n(p.rows), lines: p.lines.map(l => ({
+    kind: l.kind, way: l.kind === 'neck' || +l.way < 0 ? -1 : 1, start: n(l.start), times: l.kind === 'round' ? n(l.times) : 0, centre: l.kind === 'neck' ? n(l.centre) : 0, centreRow: l.kind === 'neck' ? n(l.centreRow) : 0,
+    steps: l.steps.map(s => ({ by: n(s[0]), every: n(s[1]), times: n(s[2]) })) })) } };
+}
+
+// ---------- words of the instruction ----------
+const actText = (a, lines) => { const l = lines[a.line]; if (a.split) return a.centre ? say(V.aMid, { n: a.centre }) : V.aSplit; const many = a.by > 1 && l.kind !== 'round'; return say(l.way < 0 ? (many ? V.aOff : V.aDec) : (many ? V.aOn : V.aInc), { n: a.by, w: say(V.where[l.kind + (a.side ?? '')], { p: l.times }) }); };
+const rowText = (r, lines) => { const s = r.acts.map(a => actText(a, lines)).join(V.and); return s[0].toUpperCase() + s.slice(1); };
+const stepText = (s, first) => {
+  if (s.unit) return `${say(V.unit, { t: s.times })}<ul class="do">${s.unit.map(u => `<li>${stepText(u)}</li>`).join('')}</ul>`;
+  if (s.times === 1) return say(first ? V.only : s.every === 1 ? V.once1 : V.once, { b: s.by, e: s.every });
+  return say(s.every === 1 ? V.step1 : V.step, { t: s.times, b: s.by, e: s.every });
+};
+const faultText = f => { const [k, i] = f.split(':'); return say(V.err[k], { i: +i + 1, r: i }); };
+
+// ---------- result ----------
+function picture(a, b, c) {
+  const all = [...a, ...b, ...c], xs = all.map(q => q[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.max(...all.map(q => q[1])), size = Math.max(x1 - x0, y1), pad = size * .03, u = size / 100;
+  const d = o => 'M' + o.map(([x, y]) => x.toFixed(1) + ' ' + (y1 - y).toFixed(1)).join('L') + 'Z';
+  return `<svg viewBox="${x0 - pad} ${-pad} ${x1 - x0 + 2 * pad} ${y1 + 2 * pad}" role="img" aria-label="${V.target}, ${V.plain}, ${V.ours}"><path d="${d(a)}" fill="var(--shape)"/><path d="${d(b)}" fill="none" stroke="var(--off)" stroke-width="${u * .6}" stroke-dasharray="${u * 2} ${u * 1.4}"/><path d="${d(c)}" fill="none" stroke="var(--edge)" stroke-width="${u * .6}"/></svg>
+  <ul class="legend"><li><i style="background:var(--shape)"></i>${V.target}</li><li><i class="dash"></i>${V.plain}</li><li><i class="full"></i>${V.ours}</li></ul>`;
+}
+function solveAll() {
+  V = S.p.flat ? W : inRounds(W);
+  const m = model(), bad = faults(m.p, m.g, m.g2), stop = list => { now = null; store(); $('#result').innerHTML = `<div class="card" role="alert">${list.map(f => `<p class="bad">${f}</p>`).join('')}</div>`; };
+  if (bad.length) return stop([...new Set(bad)].map(faultText));
+  const c = convert(m.p, m.g, m.g2, S.picks);
+  if (!c || c.fail !== undefined) return stop([c?.fail === 'empty' ? V.tooSmall : V.none]);
+  const mark = JSON.stringify([c.piece.castOn, c.piece.rows, c.piece.lines.map(l => [l.kind, l.way, l.times, l.centre, l.centreRow, events(l)])]);
+  if (!S.done) S.mark = mark;
+  S.done = Math.min(S.done, c.piece.rows);
+  now = { m, c, mark };
+  store(); drawResult();
+}
+function lineCard(l, i, c) {
+  const all = c.all[i], ev = events(l), name = V[l.kind];
+  return `<div class="line"><h3>${name[0].toUpperCase() + name.slice(1)}</h3>${l.kind === 'neck' ? `<p>${say(l.centre ? V.mid : V.part, { r: l.centreRow, n: l.centre })}</p>` : ''}
+    <p>${say(l.way < 0 ? V.firstDec : V.firstInc, { r: ev[0][0], n: ev.length })}</p><ul class="do">${l.steps.map((s, k) => `<li>${stepText(s, !k)}</li>`).join('')}</ul>${ev.length > 1 ? `<p class="hint">${V.countFirst}${now.m.p.flat && ['both', 'neck'].includes(l.kind) && ev.some((v, k) => v[1] - (ev[k - 1]?.[1] ?? 0) > 1) ? ' ' + V.twice : ''}</p>` : ''}
+    ${all.length > 1 ? `<div class="alt" role="radiogroup" aria-label="${V.simpler}"><b>${V.simpler}</b>${all.map((a, k) => `<label><input type="radio" name="alt${i}" data-alt="${i}" value="${k}"${k === c.used[i] ? ' checked' : ''}>${say(V.altText, { s: a.cost === 1 ? V.s1 : say(V.sn, { n: a.cost }), e: away(a.e) })}</label>`).join('')}</div>` : ''}</div>`;
+}
+// What the shaping distance does not contain: widths and height of the whole piece, if more than 5 mm off.
+function gapText(m, c) {
+  const q = c.piece, neck = m.p.lines.findIndex(l => l.kind === 'neck'), ring = m.p.lines.every(l => l.kind === 'round');
+  const list = [[ring ? V.round0 : V.gStart, q.castOn * m.g2.st - m.p.castOn * m.g.st], [ring ? V.roundTop : V.gEnd, c.table.at(-1).left * m.g2.st - rowsOf(m.p).at(-1).left * m.g.st], [V.gHigh, q.rows * m.g2.row - m.p.rows * m.g.row]];
+  if (neck >= 0) list.push([V.gMid, q.lines[neck].centre * m.g2.st - m.p.lines[neck].centre * m.g.st]);
+  const big = list.filter(x => Math.abs(x[1]) > GOOD).map(([n, d]) => say(d > 0 ? V.more : V.less, { n, d: away(Math.abs(d)) }));
+  return big.length ? ' ' + say(V.gaps, { l: big.join(', ') }) : '';
+}
+function drawResult() {
+  const { m, c } = now, q = c.piece, edge = (l, g) => stairs(events(l), g.st, g.row), ring = m.p.lines.every(l => l.kind === 'round');
+  const plain = Math.max(...m.p.lines.map(l => distance(edge(l, m.g), edge(l, m.g2)))), ours = Math.max(...c.all.map((a, i) => a[c.used[i]].e));
+  const oldEnd = rowsOf(m.p).at(-1).left, newEnd = c.table.at(-1).left, tr = (n, a) => `<tr><th scope="row">${n}</th>${a.map(v => `<td class="n">${v}</td>`).join('')}</tr>`, w = (n, g) => `${n} ${V.st}<br>${cm(n * g.st)}`;
+  $('#result').innerHTML = `<div class="card"><p class="big">${say(ring ? V.begin : V.result, { n: q.castOn, r: q.rows })}</p>
+    <p>${plain <= GOOD ? say(V.missSame, { a: away(plain) }) : say(V.miss, { a: away(plain), b: away(ours) })}${gapText(m, c)}</p>${picture(outline(m.p, m.g), outline(m.p, m.g2), outline(q, m.g2))}</div>
+  <div class="card"><h2>${V.new}</h2>${q.lines.map((l, i) => lineCard(l, i, c)).join('')}<p class="hint noprint">${c.all.some((a, i) => a[c.used[i]].cut) ? V.cut : say(V.proof, { k: [...new Set(c.all.flatMap((a, i) => a[c.used[i]].sizes))].sort((a, b) => a - b).join(V.or) })}</p></div>
+  <div class="card noprint" id="counter"></div>
+  <div class="card"><h2>${V.m}</h2><div class="sizes"><table><tr><td></td><th class="n">${V.mA}</th><th class="n">${V.mB}</th><th class="n">${V.mC}</th></tr>${tr(ring ? V.round0 : V.wBottom, [w(m.p.castOn, m.g), w(m.p.castOn, m.g2), w(q.castOn, m.g2)])}${tr(ring ? V.roundTop : V.wTop, [w(oldEnd, m.g), w(oldEnd, m.g2), w(newEnd, m.g2)])}${tr(V.high, [cm(m.p.rows * m.g.row), cm(m.p.rows * m.g2.row), cm(q.rows * m.g2.row)])}</table></div></div>
+  <div class="card long"><div class="row wide"><h2>${V.table}</h2><button type="button" class="btn ghost noprint" data-act="print">${V.print}</button></div><div class="scroll" id="rows" tabindex="0" role="region" aria-label="${V.table}"></div>${q.lines.some(l => l.kind === 'neck') ? `<p class="hint">${V.leftBoth}</p>` : ''}</div>`;
+  drawCount();
+}
+function drawCount() {
+  const { c } = now, q = c.piece, next = c.table.find(r => r.r > S.done);
+  const text = S.done >= q.rows ? V.finished : next ? say(next.r === S.done + 1 ? V.now : V.nextAct, { r: next.r, a: rowText(next, q.lines) }) : say(V.noMore, { n: q.rows - S.done });
+  $('#counter').innerHTML = `<h2>${V.count}</h2>${S.done && S.mark !== now.mark ? `<p class="bad">${V.changed}</p>` : ''}<div class="count"><div><strong>${S.done}</strong> / ${q.rows} ${V.atRow}</div><p>${text}</p><button type="button" class="btn" data-act="plus"${S.done >= q.rows ? ' disabled' : ''}>${V.done}</button><button type="button" class="link" data-act="minus"${S.done ? '' : ' disabled'}>${V.back}</button><button type="button" class="link" data-act="zero"${S.done ? '' : ' disabled'}>${V.reset}</button></div>`;
+  $('#rows').innerHTML = `<table><tr><th>${V.tR}</th><th>${V.tA}</th><th class="n">${V.tL}</th></tr>${c.table.map(r => `<tr class="${r.r <= S.done ? 'past' : r === next ? 'next' : ''}"><td>${r.r}</td><td>${rowText(r, q.lines)}</td><td class="n">${r.left}</td></tr>`).join('')}</table>`;
+}
+
+// ---------- actions ----------
+const later = () => { clearTimeout(timer); delete document.body.dataset.ready; timer = setTimeout(() => { solveAll(); document.body.dataset.ready = '1'; }, 250); };
+const put = (at, v) => { const k = at.split('.'), last = k.pop(); k.reduce((o, x) => o[x], S)[last] = v; };
+function words() {
+  W = TEXT[S.lang]; document.documentElement.lang = S.lang; $('#lang').textContent = W.other;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = W[e.dataset.t];
+  for (const e of document.querySelectorAll('[data-demo]')) e.textContent = W[e.dataset.demo];
+  $('#facts').innerHTML = W.facts.map(f => `<li>${f}</li>`).join('');
+  drawForm();
+}
+const flush = () => { clearTimeout(timer); solveAll(); document.body.dataset.ready = '1'; };
+$('#lang').onclick = () => { S.lang = S.lang === 'de' ? 'en' : 'de'; words(); flush(); };
+document.addEventListener('click', e => {
+  const demo = e.target.closest('[data-demo]'), b = e.target.closest('[data-act]');
+  if (demo) { S = fresh(S.lang, demo.dataset.demo); drawForm(); flush(); return; }
+  if (!b) return;
+  const i = +b.dataset.i, L = S.p.lines, act = b.dataset.act;
+  if (act === 'print') return print();
+  if (['plus', 'minus', 'zero'].includes(act)) {
+    if (!now) return;
+    if (!S.done) S.mark = now.mark;
+    S.done = act === 'plus' ? Math.min(S.done + 1, now.c.piece.rows) : act === 'minus' ? Math.max(0, S.done - 1) : 0;
+    drawCount(); store(); ($(`[data-act=${act}]:not(:disabled)`) ?? $('[data-act=plus]:not(:disabled)'))?.focus(); return;
+  }
+  if (act === 'addStep') L[i].steps.push([1, 2, 1]);
+  if (act === 'dropStep') L[i].steps.splice(+b.dataset.j, 1);
+  if (act === 'drop') L.splice(i, 1);
+  if (act === 'addLine') L.push({ kind: 'both', way: -1, start: 1, steps: [[1, 2, 1]] });
+  S.picks = []; drawForm(); later();
+  if (act === 'addStep') $(`[data-at="p.lines.${i}.steps.${L[i].steps.length - 1}.2"]`).focus();
+  if (act === 'addLine') $(`[data-at="p.lines.${L.length - 1}.kind"]`).focus();
+});
+$('#form').addEventListener('submit', e => e.preventDefault());
+$('#form').addEventListener('input', e => {
+  const at = e.target.dataset.at; if (!at) return;
+  put(at, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
+  if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') e.target.setAttribute('aria-invalid', Number.isNaN(number(e.target.value)));
+  if (at.endsWith('.kind')) { const l = S.p.lines[+at.split('.')[2]]; l.times ??= 8; l.centre ??= 10; l.centreRow ??= 1; drawForm(); $(`[data-at="${at}"]`).focus(); }
+  S.picks = []; later();
+});
+$('#result').addEventListener('change', e => { const i = e.target.dataset.alt; if (i === undefined) return; S.picks[i] = +e.target.value; solveAll(); $(`[data-alt="${i}"]:checked`)?.focus(); });
+words(); solveAll(); document.body.dataset.ready = '1';
+
+</script>
+</body>
+</html>
